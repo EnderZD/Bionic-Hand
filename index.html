@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6-DOF Wireless Bionic Robotic Hand | Al-Mustaqbal University</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cairo for crisp English/Arabic typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- QRCode.js for instant client-side QR generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0a192f',
+              800: '#112240',
+              700: '#1d3557',
+            },
+            teal: {
+              500: '#0d9488',
+              600: '#0f766e',
+              400: '#2dd4bf',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .font-arabic {
+      font-family: 'Cairo', sans-serif;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .hero-pattern {
+      background-color: #0a192f;
+      background-image: radial-gradient(rgba(45, 212, 191, 0.14) 1px, transparent 1px),
+                        radial-gradient(rgba(14, 165, 233, 0.1) 1px, #0a192f 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+    /* Custom range slider for interactive 6-DOF simulator */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0d9488;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    #qrcode img, #qrcode canvas {
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-500 selection:text-white">
+
+  <!-- Top Sticky Navigation Bar -->
+  <nav class="glass-nav sticky top-0 z-40 border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <!-- University & Project Brand -->
+        <a href="#top" class="flex items-center space-x-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-900 to-teal-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-hand-sparkles text-lg"></i>
+          </div>
+          <div>
+            <span class="block text-sm font-extrabold text-navy-900 tracking-tight leading-none">6-DOF BIONIC HAND</span>
+            <span class="block text-[11px] font-medium text-teal-600 mt-0.5">Al-Mustaqbal University</span>
+          </div>
+        </a>
+
+        <!-- Desktop Section Links -->
+        <div class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-600">
+          <a href="#overview" class="hover:text-teal-600 transition-colors">Overview</a>
+          <a href="#hardware" class="hover:text-teal-600 transition-colors">Hardware</a>
+          <a href="#algorithms" class="hover:text-teal-600 transition-colors">Algorithms</a>
+          <a href="#simulator" class="hover:text-teal-600 transition-colors">6-DOF Simulator</a>
+          <a href="#team" class="hover:text-teal-600 transition-colors">Team</a>
+        </div>
+
+        <!-- QR Code & Share Trigger Button -->
+        <div class="flex items-center space-x-2">
+          <button onclick="openQrModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
+            <i class="fa-solid fa-qrcode text-teal-400"></i>
+            <span>QR Code</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section: Academic Identity & Project Title -->
+  <header id="top" class="hero-pattern text-white relative overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 relative z-10">
+      <!-- Academic Institutional Banner -->
+      <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-6 mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="text-center md:text-left">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-semibold uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>Academic Engineering Exhibition</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold text-white">Al-Mustaqbal University</h2>
+          <p class="text-xs sm:text-sm text-slate-300">Faculty of Engineering Technology • Computer Engineering Technology — Digital Communications</p>
+        </div>
+        <div class="text-center md:text-right border-t md:border-t-0 pt-3 md:pt-0 border-white/10 w-full md:w-auto">
+          <p class="font-arabic text-base sm:text-lg font-bold text-teal-300 leading-snug">جامعة المستقبل</p>
+          <p class="font-arabic text-xs sm:text-sm text-slate-200">كلية الهندسة والتقنيات الهندسية</p>
+          <p class="font-arabic text-xs text-slate-400">قسم هندسة تقنيات الحاسوب — الاتصالات الرقمية</p>
+        </div>
+      </div>
+
+      <!-- Main Title & Supervisor -->
+      <div class="max-w-3xl">
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight mb-4">
+          6-DOF Wireless <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-sky-400">Bionic Robotic Hand</span>
+        </h1>
+        <p class="text-base sm:text-lg text-slate-300 leading-relaxed mb-6">
+          Real-Time Human Hand Motion Replication via Computer Vision, Low-Latency Wi-Fi UDP Telemetry, and Autonomous Exhibition Showcase Mode.
+        </p>
+
+        <!-- Supervisor & Quick Badges -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+          <div class="inline-flex items-center gap-3 bg-navy-800/90 border border-teal-500/30 rounded-xl px-4 py-2.5 shadow-lg">
+            <div class="w-9 h-9 rounded-lg bg-teal-500/20 text-teal-300 flex items-center justify-center">
+              <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <div>
+              <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Supervised By</span>
+              <span class="block text-sm sm:text-base font-bold text-white">Dr. Musadaq Mahir</span>
+            </div>
+          </div>
+
+          <a href="#simulator" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-navy-900 font-bold text-sm shadow-lg shadow-teal-500/20 transition-all">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Interactive 6-DOF Demo</span>
+          </a>
+
+          <a href="#team" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition-all">
+            <i class="fa-solid fa-users"></i>
+            <span>Project Team (14)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-14">
+
+    <!-- Section 1: Project Overview -->
+    <section id="overview" class="scroll-mt-24">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-microchip"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Section 01</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">Project Overview</h2>
+          </div>
+        </div>
+
+        <p class="text-slate-600 leading-relaxed text-sm sm:text-base mb-6">
+          This project presents the design and implementation of an intelligent <strong class="text-navy-900">6-Degree-of-Freedom (6-DOF) Bionic Robotic Hand</strong> capable of replicating human hand movements wirelessly in real time. By integrating <strong class="text-navy-900">Computer Vision (CV)</strong> with <strong class="text-navy-900">Internet of Things (IoT)</strong> communication protocols, the system operates seamlessly across two specialized modes tailored for both teleoperation and live academic exhibitions:
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-5">
+            <div class="flex items-center gap-2.5 text-navy-900 font-bold mb-2">
+              <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+                <i class="fa-solid fa-camera"></i>
+              </span>
+              <span>Mode 1: Real-Time Vision Teleoperation</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Tracks 21 3D hand landmarks via live webcam feed, calculates normalized finger flexion ratios, and streams wireless UDP servo commands over Wi-Fi with near-zero latency.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-5">
+            <div class="flex items-center gap-2.5 text-navy-900 font-bold mb-2">
+              <span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center">
+                <i class="fa-solid fa-robot"></i>
+              </span>
+              <span>Mode 2: Autonomous Exhibition Idle Mode</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Automatically activates after 10 seconds of inactivity to perform rotating Victory signs and 3-cycle sequential finger counting, featuring an instant smart interrupt when a visitor's hand appears.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Hardware Architecture -->
+    <section id="hardware" class="scroll-mt-24">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Section 02</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">Hardware Architecture</h2>
+        <p class="text-sm text-slate-500 mt-1">Mounted on an insulated wooden baseplate with isolated power and control rails.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Card 1: ESP32 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-navy-900 text-teal-400 flex items-center justify-center text-lg mb-4">
+              <i class="fa-solid fa-wifi"></i>
+            </div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 mb-2">Microcontroller</span>
+            <h3 class="text-lg font-bold text-navy-900 mb-2">ESP32 Dev Module</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Serves as the central processing unit, receiving wireless motion packets over Wi-Fi (UDP Port 4210) and executing real-time control and autonomous idle logic.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-teal-600">
+            Wi-Fi UDP • Dual-Mode Firmware
+          </div>
+        </div>
+
+        <!-- Card 2: PCA9685 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-navy-900 text-sky-400 flex items-center justify-center text-lg mb-4">
+              <i class="fa-solid fa-wave-square"></i>
+            </div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 mb-2">Servo Driver</span>
+            <h3 class="text-lg font-bold text-navy-900 mb-2">PCA9685 (16-Channel)</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Communicates via I<sup>2</sup>C (SDA/SCL) to generate precise 12-bit, 50Hz PWM signals driving 6 independent servo actuators across Channels 0–5.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-sky-600">
+            I²C Bus • 50Hz Precision PWM
+          </div>
+        </div>
+
+        <!-- Card 3: Power Management -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-navy-900 text-amber-400 flex items-center justify-center text-lg mb-4">
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 mb-2">Power Management</span>
+            <h3 class="text-lg font-bold text-navy-900 mb-2">12V PSU + XL4015 Buck</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Steps down 12V DC input to a regulated 5V high-current supply, isolating servo power draw from the ESP32 logic rail to prevent voltage brownouts.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-amber-600">
+            12V → 5V High-Current Regulation
+          </div>
+        </div>
+
+        <!-- Card 4: Mechanical Structure -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-navy-900 text-emerald-400 flex items-center justify-center text-lg mb-4">
+              <i class="fa-solid fa-hand"></i>
+            </div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 mb-2">Mechanical Structure</span>
+            <h3 class="text-lg font-bold text-navy-900 mb-2">6-DOF Robotic Hand</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Articulated five-finger assembly plus a rotating wrist base, mechanically calibrated with strict pulse boundaries to prevent joint strain.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-emerald-600">
+            5 Fingers + Rotating Wrist Base
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Software & Control Algorithms -->
+    <section id="algorithms" class="scroll-mt-24">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-navy-900 text-teal-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-code"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Section 03</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">Software &amp; Control Algorithms</h2>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Algo 1 -->
+          <div class="border-l-4 border-teal-500 pl-4 py-1">
+            <h3 class="font-bold text-navy-900 text-base mb-1.5">1. Computer Vision Pipeline (Python, OpenCV &amp; MediaPipe)</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Utilizes the MediaPipe <em>HandLandmarker</em> model to extract 21 three-dimensional hand landmarks per frame. Finger flexion is calculated dynamically using Euclidean distance ratios normalized against palm size, ensuring consistent tracking accuracy regardless of distance from the camera.
+            </p>
+          </div>
+
+          <!-- Algo 2 -->
+          <div class="border-l-4 border-sky-500 pl-4 py-1">
+            <h3 class="font-bold text-navy-900 text-base mb-1.5">2. Signal Filtering &amp; Anti-Jitter Stabilization</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Applies an Exponential Moving Average (EMA) filter combined with a deadzone threshold to eliminate optical noise and micro-tremors, resulting in smooth, silent actuator motion without servo hunting.
+            </p>
+          </div>
+
+          <!-- Algo 3 -->
+          <div class="border-l-4 border-indigo-500 pl-4 py-1">
+            <h3 class="font-bold text-navy-900 text-base mb-1.5">3. Conference Isolation Algorithm</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Designed for crowded exhibition halls, the vision system filters detected hands by proximity (minimum palm area) and spatial boundaries (central active zone), locking exclusively onto the presenter's hand while ignoring background bystanders.
+            </p>
+          </div>
+
+          <!-- Algo 4 -->
+          <div class="border-l-4 border-emerald-500 pl-4 py-1">
+            <h3 class="font-bold text-navy-900 text-base mb-1.5">4. Low-Latency UDP &amp; Smart Interrupt Idle Mode</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Control frames are transmitted over Wi-Fi using UDP for near-zero latency. If no hand is detected within the active zone for 10 seconds, the ESP32 transitions into an autonomous showcase sequence (rotating Victory sign &amp; 3-cycle sequential finger counting) that immediately interrupts the instant a hand enters the frame.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Interactive 6-DOF Channel & Gesture Simulator -->
+    <section id="simulator" class="scroll-mt-24">
+      <div class="bg-gradient-to-br from-navy-900 to-navy-800 rounded-2xl text-white p-6 sm:p-8 shadow-xl border border-slate-700">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-400">
+              <i class="fa-solid fa-sliders"></i> Interactive Telemetry Lab
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">6-DOF Channel &amp; Pulse Calibration Simulator</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Test the exact calibrated PWM pulse limits used in our ESP32 firmware or trigger preset exhibition gestures.</p>
+          </div>
+
+          <!-- Preset Gesture Buttons -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setGesture('open')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-teal-500 hover:text-navy-900 text-xs font-bold transition-all border border-white/15">
+              ✋ Open Hand
+            </button>
+            <button onclick="setGesture('victory')" class="px-3.5 py-2 rounded-xl bg-teal-500 text-navy-900 hover:bg-teal-400 text-xs font-bold transition-all shadow-md">
+              ✌️ Victory Sign
+            </button>
+            <button onclick="setGesture('fist')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-teal-500 hover:text-navy-900 text-xs font-bold transition-all border border-white/15">
+              ✊ Closed Fist
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Sliders for Channels 0 to 5 -->
+          <div class="lg:col-span-7 space-y-3.5 bg-white/5 border border-white/10 rounded-xl p-4 sm:p-5">
+            <!-- Channel 0: Base -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-teal-300">CH 0: Wrist Base Rotation (150–550)</span>
+                <span id="val-0" class="font-mono text-white bg-white/10 px-2 py-0.5 rounded">400 PWM</span>
+              </div>
+              <input type="range" id="ch-0" min="150" max="550" value="400" oninput="updateSim()" class="w-full" />
+            </div>
+
+            <!-- Channel 1: Pinky -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-200">CH 1: Pinky Finger (Open 200 — Close 450)</span>
+                <span id="val-1" class="font-mono text-white bg-white/10 px-2 py-0.5 rounded">200 PWM</span>
+              </div>
+              <input type="range" id="ch-1" min="200" max="450" value="200" oninput="updateSim()" class="w-full" />
+            </div>
+
+            <!-- Channel 2: Ring -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-200">CH 2: Ring Finger (Open 200 — Close 450)</span>
+                <span id="val-2" class="font-mono text-white bg-white/10 px-2 py-0.5 rounded">200 PWM</span>
+              </div>
+              <input type="range" id="ch-2" min="200" max="450" value="200" oninput="updateSim()" class="w-full" />
+            </div>
+
+            <!-- Channel 3: Middle -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-200">CH 3: Middle Finger (Open 260 — Close 500)</span>
+                <span id="val-3" class="font-mono text-white bg-white/10 px-2 py-0.5 rounded">260 PWM</span>
+              </div>
+              <input type="range" id="ch-3" min="260" max="500" value="260" oninput="updateSim()" class="w-full" />
+            </div>
+
+            <!-- Channel 4: Index -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-200">CH 4: Index Finger (Open 250 — Close 505)</span>
+                <span id="val-4" class="font-mono text-white bg-white/10 px-2 py-0.5 rounded">250 PWM</span>
+              </div>
+              <input type="range" id="ch-4" min="250" max="505" value="250" oninput="updateSim()" class="w-full" />
+            </div>
+
+            <!-- Channel 5: Thumb -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-200">CH 5: Thumb (Open 250 — Close 505)</span>
+                <span id="val-5" class="font-mono text-white bg-white/10 px-2 py-0.5 rounded">250 PWM</span>
+              </div>
+              <input type="range" id="ch-5" min="250" max="505" value="250" oninput="updateSim()" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Visual Hand State & UDP Packet Monitor -->
+          <div class="lg:col-span-5 flex flex-col justify-between bg-navy-900/90 border border-teal-500/30 rounded-xl p-5 space-y-4">
+            <div class="text-center">
+              <span class="text-[11px] uppercase tracking-widest text-teal-400 font-bold">Live Visual Finger Flexion</span>
+              <!-- SVG Articulated Hand Visualizer -->
+              <svg viewBox="0 0 260 220" class="w-full max-w-[240px] mx-auto mt-2">
+                <!-- Rotating Base Platform -->
+                <g id="sim-hand-group" transform="rotate(0 130 185)">
+                  <!-- Wrist Base -->
+                  <rect x="95" y="175" width="70" height="24" rx="8" fill="#1e293b" stroke="#2dd4bf" stroke-width="2" />
+                  <circle cx="130" cy="187" r="4" fill="#2dd4bf" />
+                  <!-- Palm -->
+                  <rect x="85" y="105" width="90" height="65" rx="16" fill="#0f766e" stroke="#5eead4" stroke-width="2" />
+                  <!-- Pinky (CH 1) -->
+                  <rect id="vis-pinky" x="88" y="45" width="14" height="56" rx="7" fill="#38bdf8" />
+                  <!-- Ring (CH 2) -->
+                  <rect id="vis-ring" x="109" y="32" width="15" height="69" rx="7.5" fill="#38bdf8" />
+                  <!-- Middle (CH 3) -->
+                  <rect id="vis-middle" x="131" y="24" width="16" height="77" rx="8" fill="#2dd4bf" />
+                  <!-- Index (CH 4) -->
+                  <rect id="vis-index" x="154" y="34" width="15" height="67" rx="7.5" fill="#2dd4bf" />
+                  <!-- Thumb (CH 5) -->
+                  <rect id="vis-thumb" x="178" y="112" width="44" height="16" rx="8" fill="#fbbf24" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- Live UDP Payload Preview -->
+            <div class="bg-black/50 rounded-lg p-3 border border-slate-700">
+              <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                <span>UDP Telemetry Packet (Port 4210)</span>
+                <span class="text-emerald-400 font-semibold">● LIVE</span>
+              </div>
+              <code id="udp-packet" class="block font-mono text-xs sm:text-sm text-teal-300 tracking-wide">
+                400,200,200,260,250,250
+              </code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Engineering Challenges & Future Work -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Engineering Challenges -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Section 04</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">Engineering Challenges &amp; Solutions</h2>
+          </div>
+        </div>
+        <div class="bg-amber-50/60 border-l-4 border-amber-500 rounded-r-xl p-4">
+          <h3 class="font-bold text-navy-900 text-sm sm:text-base mb-1.5">Power Isolation &amp; Back-Feeding Prevention</h3>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            High-torque simultaneous movement of six servos causes transient current spikes. Dedicating an external 5V buck converter rail to the PCA9685 V+ terminal prevented microcontroller brownouts and resets, while enforcing strict physical power disconnection before USB programming eliminated reverse voltage back-feeding.
+          </p>
+        </div>
+      </div>
+
+      <!-- Future Work -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-rocket"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Section 05</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">Future Work</h2>
+          </div>
+        </div>
+        <ul class="space-y-3 text-xs sm:text-sm text-slate-600">
+          <li class="flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-check text-teal-600 mt-1"></i>
+            <span><strong class="text-navy-900">Tactile Force Feedback:</strong> Integrating Force-Sensitive Resistors (FSRs) onto the fingertips to enable closed-loop grip modulation for handling fragile objects safely.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-check text-teal-600 mt-1"></i>
+            <span><strong class="text-navy-900">Multi-Modal Control:</strong> Expanding input interfaces to support voice commands and a wireless flex-sensor data glove for low-light operating environments.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 6: Project Team -->
+    <section id="team" class="scroll-mt-24">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Research &amp; Development Team</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">Project Team Members</h2>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-semibold">
+            <i class="fa-solid fa-user-tie text-teal-400"></i>
+            <span>Supervisor: Dr. Musadaq Mahir</span>
+          </div>
+        </div>
+
+        <!-- Team Grid (Exact requested order with Zaid Mohammed Murad highlighted first) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <!-- 1. Zaid Mohammed Murad (Highlighted Team Lead) -->
+          <div class="sm:col-span-2 lg:col-span-3 bg-gradient-to-r from-navy-900 to-navy-800 text-white rounded-xl p-4 flex items-center justify-between border border-teal-500/40 shadow-md">
+            <div class="flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-full bg-teal-500 text-navy-900 font-extrabold flex items-center justify-center text-sm shrink-0">
+                01
+              </div>
+              <div>
+                <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-400/30 mb-0.5">
+                  Team Lead • Project Presenter
+                </span>
+                <h3 class="text-base sm:text-lg font-bold text-white">Zaid Mohammed Murad</h3>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="font-arabic text-base sm:text-lg font-bold text-teal-300">زيد محمد مراد</span>
+            </div>
+          </div>
+
+          <!-- 2. Dhiaa Hussein Abdul -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center">02</span>
+              <span class="text-sm font-bold text-navy-900">Dhiaa Hussein Abdul</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-teal-700">ضياء حسين عبد</span>
+          </div>
+
+          <!-- 3. Ahmed Uday Hussein -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center">03</span>
+              <span class="text-sm font-bold text-navy-900">Ahmed Uday Hussein</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-teal-700">احمد عدي حسين</span>
+          </div>
+
+          <!-- 4. Zaid Zuhair Yahya -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center">04</span>
+              <span class="text-sm font-bold text-navy-900">Zaid Zuhair Yahya</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-teal-700">زيد زهير يحيى</span>
+          </div>
+
+          <!-- 5. Durra Laith Ali -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-200 text-navy-900 text-xs font-bold flex items-center justify-center">05</span>
+              <span class="text-sm font-semibold text-navy-900">Durra Laith Ali</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-slate-700">درة ليث علي</span>
+          </div>
+
+          <!-- 6. Hussein Amir Awda -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-200 text-navy-900 text-xs font-bold flex items-center justify-center">06</span>
+              <span class="text-sm font-semibold text-navy-900">Hussein Amir Awda</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-slate-700">حسين امير عودة</span>
+          </div>
+
+          <!-- 7. Hussein Neama Eidan -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-200 text-navy-900 text-xs font-bold flex items-center justify-center">07</span>
+              <span class="text-sm font-semibold text-navy-900">Hussein Neama Eidan</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-slate-700">حسين نعمة عيدان</span>
+          </div>
+
+          <!-- 8. Rafid Shukan -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-200 text-navy-900 text-xs font-bold flex items-center justify-center">08</span>
+              <span class="text-sm font-semibold text-navy-900">Rafid Shukan</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-slate-700">رافد شوكان</span>
+          </div>
+
+          <!-- 9. Ahmed Majeed -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-200 text-navy-900 text-xs font-bold flex items-center justify-center">09</span>
+              <span class="text-sm font-semibold text-navy-900">Ahmed Majeed</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-slate-700">احمد مجيد</span>
+          </div>
+
+          <!-- 10. Amir Drees -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-200 text-navy-900 text-xs font-bold flex items-center justify-center">10</span>
+              <span class="text-sm font-semibold text-navy-900">Amir Drees</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-slate-700">امير دريس</span>
+          </div>
+
+          <!-- 11. Ayman Nasr -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-200 text-navy-900 text-xs font-bold flex items-center justify-center">11</span>
+              <span class="text-sm font-semibold text-navy-900">Ayman Nasr</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-slate-700">ايمن نصر</span>
+          </div>
+
+          <!-- 12. Amir Karim -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-200 text-navy-900 text-xs font-bold flex items-center justify-center">12</span>
+              <span class="text-sm font-semibold text-navy-900">Amir Karim</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-slate-700">امير كريم</span>
+          </div>
+
+          <!-- 13. Haider Salah -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-200 text-navy-900 text-xs font-bold flex items-center justify-center">13</span>
+              <span class="text-sm font-semibold text-navy-900">Haider Salah</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-slate-700">حيدر صلاح</span>
+          </div>
+
+          <!-- 14. Hassan Hatif -->
+          <div class="bg-slate-50 hover:bg-teal-50/50 border border-slate-200/90 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-200 text-navy-900 text-xs font-bold flex items-center justify-center">14</span>
+              <span class="text-sm font-semibold text-navy-900">Hassan Hatif</span>
+            </div>
+            <span class="font-arabic text-sm font-bold text-slate-700">حسن هاتف</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-navy-900 text-slate-400 border-t border-slate-800 py-8 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <p class="text-sm font-bold text-white">6-DOF Wireless Bionic Robotic Hand</p>
+        <p class="text-xs mt-0.5">Al-Mustaqbal University • Faculty of Engineering Technology • Computer Engineering Technology</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="openQrModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/30 text-teal-300 text-xs font-bold transition-colors">
+          <i class="fa-solid fa-qrcode"></i>
+          <span>Generate Exhibition QR Code</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- QR Code Generator Modal -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden bg-navy-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative animate-fadeIn">
+      <button onclick="closeQrModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="text-center mb-4">
+        <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl mx-auto mb-2">
+          <i class="fa-solid fa-qrcode"></i>
+        </div>
+        <h3 class="text-lg font-extrabold text-navy-900">Exhibition QR Code Generator</h3>
+        <p class="text-xs text-slate-500 mt-1">Paste your hosted website URL below to generate &amp; download a printable QR code for your display board.</p>
+      </div>
+
+      <!-- URL Input -->
+      <div class="mb-4">
+        <label for="qr-url-input" class="block text-xs font-bold text-slate-700 mb-1">Website URL</label>
+        <div class="flex gap-2">
+          <input type="url" id="qr-url-input" placeholder="https://your-project-link.netlify.app" oninput="generateQRCode()" class="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-teal-500" />
+          <button onclick="generateQRCode()" class="px-3.5 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold hover:bg-navy-800 transition-colors">
+            Update
+          </button>
+        </div>
+      </div>
+
+      <!-- QR Output Box -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center mb-4">
+        <div id="qrcode" class="flex justify-center items-center min-h-[180px]"></div>
+        <p class="text-[11px] font-semibold text-slate-500 mt-3">Scan with smartphone camera to view full project report</p>
+      </div>
+
+      <!-- Download & Copy Actions -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="downloadQRCode()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow-sm transition-colors">
+          <i class="fa-solid fa-download"></i>
+          <span>Download PNG</span>
+        </button>
+        <button onclick="copyPageUrl()" id="copy-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition-colors">
+          <i class="fa-regular fa-copy"></i>
+          <span>Copy Link</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Logic Script -->
+  <script>
+    // 1. 6-DOF Hand Simulator Logic
+    function updateSim() {
+      const ch0 = parseInt(document.getElementById('ch-0').value); // Base: 150 - 550 (Center 400)
+      const ch1 = parseInt(document.getElementById('ch-1').value); // Pinky: 200 (Open) - 450 (Close)
+      const ch2 = parseInt(document.getElementById('ch-2').value); // Ring: 200 (Open) - 450 (Close)
+      const ch3 = parseInt(document.getElementById('ch-3').value); // Middle: 260 (Open) - 500 (Close)
+      const ch4 = parseInt(document.getElementById('ch-4').value); // Index: 250 (Open) - 505 (Close)
+      const ch5 = parseInt(document.getElementById('ch-5').value); // Thumb: 250 (Open) - 505 (Close)
+
+      // Update labels
+      document.getElementById('val-0').textContent = `${ch0} PWM`;
+      document.getElementById('val-1').textContent = `${ch1} PWM`;
+      document.getElementById('val-2').textContent = `${ch2} PWM`;
+      document.getElementById('val-3').textContent = `${ch3} PWM`;
+      document.getElementById('val-4').textContent = `${ch4} PWM`;
+      document.getElementById('val-5').textContent = `${ch5} PWM`;
+
+      // Update live UDP packet preview
+      document.getElementById('udp-packet').textContent = `${ch0},${ch1},${ch2},${ch3},${ch4},${ch5}`;
+
+      // Map Base rotation (-22 deg to +22 deg around center 400)
+      const angle = ((ch0 - 400) / 150) * 20;
+      document.getElementById('sim-hand-group').setAttribute('transform', `rotate(${angle.toFixed(1)} 130 185)`);
+
+      // Map Finger Flexion (higher PWM = shorter visible extended finger length)
+      updateFingerSVG('vis-pinky', ch1, 200, 450, 45, 56);
+      updateFingerSVG('vis-ring', ch2, 200, 450, 32, 69);
+      updateFingerSVG('vis-middle', ch3, 260, 500, 24, 77);
+      updateFingerSVG('vis-index', ch4, 250, 505, 34, 67);
+
+      // Map Thumb horizontal retraction
+      const thumbRatio = (ch5 - 250) / (505 - 250);
+      const thumbWidth = 44 - thumbRatio * 24;
+      document.getElementById('vis-thumb').setAttribute('width', thumbWidth.toFixed(1));
+    }
+
+    function updateFingerSVG(id, val, minVal, maxVal, baseY, baseH) {
+      const ratio = (val - minVal) / (maxVal - minVal); // 0 = open, 1 = closed
+      const newH = baseH - ratio * (baseH * 0.65);
+      const newY = baseY + (baseH - newH);
+      const el = document.getElementById(id);
+      el.setAttribute('y', newY.toFixed(1));
+      el.setAttribute('height', newH.toFixed(1));
+    }
+
+    function setGesture(type) {
+      if (type === 'open') {
+        document.getElementById('ch-0').value = 400;
+        document.getElementById('ch-1').value = 200;
+        document.getElementById('ch-2').value = 200;
+        document.getElementById('ch-3').value = 260;
+        document.getElementById('ch-4').value = 250;
+        document.getElementById('ch-5').value = 250;
+      } else if (type === 'victory') {
+        document.getElementById('ch-0').value = 400;
+        document.getElementById('ch-1').value = 450;
+        document.getElementById('ch-2').value = 450;
+        document.getElementById('ch-3').value = 260;
+        document.getElementById('ch-4').value = 250;
+        document.getElementById('ch-5').value = 505;
+      } else if (type === 'fist') {
+        document.getElementById('ch-0').value = 400;
+        document.getElementById('ch-1').value = 450;
+        document.getElementById('ch-2').value = 450;
+        document.getElementById('ch-3').value = 500;
+        document.getElementById('ch-4').value = 505;
+        document.getElementById('ch-5').value = 505;
+      }
+      updateSim();
+    }
+
+    // 2. QR Code Generator Modal Logic
+    let qrInstance = null;
+
+    function openQrModal() {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.remove('hidden');
+
+      const input = document.getElementById('qr-url-input');
+      if (!input.value) {
+        const currentUrl = window.location.href;
+        input.value = currentUrl.startsWith('http') ? currentUrl : 'https://almustaqbal-bionic-hand.netlify.app';
+      }
+      generateQRCode();
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
+    function generateQRCode() {
+      const qrContainer = document.getElementById('qrcode');
+      qrContainer.innerHTML = '';
+      const urlText = document.getElementById('qr-url-input').value.trim() || 'https://almustaqbal-bionic-hand.netlify.app';
+
+      qrInstance = new QRCode(qrContainer, {
+        text: urlText,
+        width: 180,
+        height: 180,
+        colorDark: '#0a192f',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function downloadQRCode() {
+      const canvas = document.querySelector('#qrcode canvas');
+      const img = document.querySelector('#qrcode img');
+      const link = document.createElement('a');
+      link.download = '6DOF_Bionic_Hand_QR.png';
+
+      if (canvas) {
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } else if (img && img.src) {
+        link.href = img.src;
+        link.click();
+      }
+    }
+
+    function copyPageUrl() {
+      const input = document.getElementById('qr-url-input');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+
+      const btn = document.getElementById('copy-btn');
+      const originalHtml = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-check text-teal-600"></i><span>Copied!</span>';
+      setTimeout(() => {
+        btn.innerHTML = originalHtml;
+      }, 2000);
+    }
+
+    // Initialize default state on load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSim();
+    });
+  </script>
+</body>
+</html>
